@@ -42,6 +42,7 @@ export function createAmazonSesSender(configuration: AmazonSesConfiguration): Em
           subject: message.subject,
           text: message.text,
           html: message.html,
+          headers: message.headers,
           attachments: message.inlineImages?.map((image) => ({
             cid: image.id,
             filename: image.filename,

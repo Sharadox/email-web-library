@@ -66,6 +66,19 @@ test("carries inline images (the logo) inside the message, with the default time
   expect(raw).toContain("Content-Disposition: inline");
 });
 
+test("sends extra headers, such as RFC 8058's List-Unsubscribe and List-Unsubscribe-Post", async () => {
+  await sender().send({
+    ...message,
+    headers: {
+      "List-Unsubscribe": "<https://example.com/communication-disabling?ticket=abc>",
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  });
+  const raw = Buffer.from(sent[0]!.input.Content.Raw.Data).toString();
+  expect(raw).toContain("List-Unsubscribe: <https://example.com/communication-disabling?ticket=abc>");
+  expect(raw).toContain("List-Unsubscribe-Post: List-Unsubscribe=One-Click");
+});
+
 test("checks the message before sending it", async () => {
   await expect(sender().send({ ...message, to: [] })).rejects.toMatchObject({ code: "invalid-message" });
   expect(sent).toEqual([]);

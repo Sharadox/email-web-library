@@ -16,6 +16,12 @@ export interface EmailMessage {
    * in the html as `cid:<id>` (`<img src="cid:logo">`), so it shows without loading anything from the internet.
    */
   inlineImages?: InlineImage[];
+  /**
+   * Extra headers, for example RFC 8058's one-click unsubscribe (`List-Unsubscribe: <https://…>` and
+   * `List-Unsubscribe-Post: List-Unsubscribe=One-Click`). Names are letters, digits and hyphens, values one line;
+   * the headers the library writes itself (From, To, Subject, Reply-To and the message's structure) are refused.
+   */
+  headers?: Record<string, string>;
 }
 
 /** An image sent inside an email, referred to from its html as `cid:<id>`. */
