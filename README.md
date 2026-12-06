@@ -83,6 +83,18 @@ await sender.send({
 });
 ```
 
+Extra headers go in `headers`, for example RFC 8058's one-click unsubscribe on automated notices. Names are letters, digits and hyphens, values one line; the headers the library writes itself (From, To, Cc, Bcc, Reply-To, Subject, Sender, Date, Message-ID and the MIME ones, `RESERVED_HEADERS`) are refused with `invalid-message`:
+
+```ts
+await sender.send({
+  ...message,
+  headers: {
+    "List-Unsubscribe": "<https://example.com/communication-disabling?ticket=…>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+});
+```
+
 ### In the company's layout
 
 `emailLayout(content, design, logos)` writes the html of an email that looks the same in every mail app: a centered column 600 pixels wide with 16 pixels around it, and no background (the mail app's own shows). The logo, the heading, the values, the company's name and its site are black (`#000000`), the labels and the rest gray (`#5E5E5E`); in a dark theme, where the mail app honors it (Apple Mail, Outlook on phones and Macs, Outlook.com and others), they turn white (`#FFFFFF`) and light gray (`#A1A1A1`) and the white logo shows instead. Mail apps that ignore it darken the email their own way. Spaces are 4, 8, 16 or 32 pixels. The font is Geist where the reader has it, the device's own sans otherwise (no web fonts, which would tell a font service the email was opened). Everything given is escaped.

@@ -7,9 +7,32 @@ export const SUBJECT_LIMIT = 300;
 /** Most recipients accepted in one message. */
 export const RECIPIENT_LIMIT = 50;
 
+/** Headers the library writes itself, which `headers` can't set (lowercase). */
+export const RESERVED_HEADERS: readonly string[] = [
+  "from",
+  "to",
+  "cc",
+  "bcc",
+  "reply-to",
+  "subject",
+  "sender",
+  "date",
+  "message-id",
+  "mime-version",
+  "content-type",
+  "content-transfer-encoding",
+];
+
+/** Whether an extra header can be sent: a plain name the library doesn't write, and a one-line value. */
+const allowedHeader = ([name, value]: [string, string]) =>
+  /^[A-Za-z0-9-]+$/.test(name) &&
+  !RESERVED_HEADERS.includes(name.toLowerCase()) &&
+  value.trim() !== "" &&
+  !/[\r\n]/.test(value);
+
 /**
  * Checks a message before it reaches the server: valid addresses, a one-line subject (no header injection), at
- * least one recipient and a body. Returns the message unchanged; throws `invalid-message` otherwise.
+ * least one recipient, a body, and extra headers with plain names and one-line values. Returns the message unchanged; throws `invalid-message` otherwise.
  */
 export function checkEmailMessage(message: EmailMessage): EmailMessage {
   checkEmailAddress(message.from, "from");
@@ -24,6 +47,9 @@ export function checkEmailMessage(message: EmailMessage): EmailMessage {
   }
   if (!message.text?.trim() && !message.html?.trim()) {
     throw new EmailError("invalid-message", "the message needs a text or html body");
+  }
+  if (message.headers && !Object.entries(message.headers).every(allowedHeader)) {
+    throw new EmailError("invalid-message", "headers need plain names the library doesn't set and one-line values");
   }
   return message;
 }

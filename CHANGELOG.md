@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/email-web-library`, newest first.
 
+## 0.9.0
+
+Extra headers on a message (headers), such as RFC 8058's List-Unsubscribe and List-Unsubscribe-Post; the headers the library writes itself are refused (RESERVED_HEADERS).
+
 ## 0.8.1
 
 Code boxes are square (48 by 48) and their 8-pixel corners show: their table keeps its borders separate.
