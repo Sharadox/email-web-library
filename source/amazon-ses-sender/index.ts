@@ -19,7 +19,7 @@ const reason = (error: unknown) => (error as Error | undefined)?.message?.split(
  *   region: "eu-west-1",
  *   credentials: awsCredentialsProvider({ roleArn: "arn:aws:iam::123456789012:role/email-sending" }),
  * });
- * await sender.send({ from: { name: "Example", address: "contact@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
+ * await sender.send({ from: { name: "Example", address: "communications@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
  */
 export function createAmazonSesSender(configuration: AmazonSesConfiguration): EmailSender {
   const timeout = configuration.timeout ?? 10_000;
