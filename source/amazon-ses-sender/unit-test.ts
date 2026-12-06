@@ -34,7 +34,7 @@ beforeEach(() => {
 const credentials = vi.fn(async () => ({ accessKeyId: "key", secretAccessKey: "secret", sessionToken: "session" }));
 const sender = () => createAmazonSesSender({ kind: "amazon-ses", region: "eu-west-1", credentials, timeout: 5000 });
 const message = {
-  from: { name: "Sharadox", address: "contact@web.example.com" },
+  from: { name: "Sharadox", address: "communications@web.example.com" },
   to: ["visitor@example.org", "contact@example.com"],
   replyTo: "contact@example.com",
   subject: "Contacto · Ana (Café) · 019a",

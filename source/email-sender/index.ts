@@ -16,7 +16,7 @@ const addressText = (entry: string | { address: string }) => (typeof entry === "
  *
  * @example
  * const sender = createEmailSender(readEmailServerConfiguration());
- * await sender.send({ from: { name: "Example", address: "contact@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
+ * await sender.send({ from: { name: "Example", address: "communications@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
  */
 export function createEmailSender(configuration: EmailServerConfiguration): EmailSender {
   return "kind" in configuration ? createAmazonSesSender(configuration) : createSmtpSender(configuration);
