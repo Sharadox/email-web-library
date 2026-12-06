@@ -136,4 +136,4 @@ Branches: `index` is released, `development` gathers finished work, and each cha
 
 ## License
 
-Licença Sharadox de Código Aberto, versão 0.1.0 ([português](LICENCA.md), the binding text · [English translation](LICENSE.md)). Versions up to 0.1.0 were published under the MIT license.
+Licença Sharadox de Código Aberto (Sharadox Open Source License), versão 0.2.0. See [LICENSE.md](LICENSE.md): the [Portuguese text](source/license/portuguese.md) is the binding one, the [English translation](source/license/english.md) is for convenience. Versions up to 0.1.0 were published under the MIT license.
