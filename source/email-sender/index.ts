@@ -2,6 +2,7 @@ import { createTransport } from "nodemailer";
 import { createAmazonSesSender } from "@sharadox/email-web-library/amazon-ses-sender";
 import { EmailError } from "@sharadox/email-web-library/email-error";
 import { checkEmailMessage } from "@sharadox/email-web-library/email-message";
+import { transportAttachments } from "@sharadox/email-web-library/transport-attachment";
 import type {
   EmailServerConfiguration,
   SmtpServerConfiguration,
@@ -56,13 +57,7 @@ function createSmtpSender(configuration: SmtpServerConfiguration): EmailSender {
           text: message.text,
           html: message.html,
           headers: message.headers,
-          attachments: message.inlineImages?.map((image) => ({
-            cid: image.id,
-            filename: image.filename,
-            contentType: image.contentType,
-            content: Buffer.from(image.content),
-            contentDisposition: "inline" as const,
-          })),
+          attachments: transportAttachments(message),
           disableFileAccess: true,
           disableUrlAccess: true,
         });
