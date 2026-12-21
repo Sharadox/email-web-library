@@ -2,6 +2,7 @@ import { SendEmailCommand, SESv2Client } from "@aws-sdk/client-sesv2";
 import { createTransport } from "nodemailer";
 import { EmailError } from "@sharadox/email-web-library/email-error";
 import { checkEmailMessage } from "@sharadox/email-web-library/email-message";
+import { transportAttachments } from "@sharadox/email-web-library/transport-attachment";
 import type { AmazonSesConfiguration } from "@sharadox/email-web-library/amazon-ses-sender/type";
 import type { EmailSender } from "@sharadox/email-web-library/email-sender/type";
 
@@ -43,13 +44,7 @@ export function createAmazonSesSender(configuration: AmazonSesConfiguration): Em
           text: message.text,
           html: message.html,
           headers: message.headers,
-          attachments: message.inlineImages?.map((image) => ({
-            cid: image.id,
-            filename: image.filename,
-            contentType: image.contentType,
-            content: Buffer.from(image.content),
-            contentDisposition: "inline" as const,
-          })),
+          attachments: transportAttachments(message),
           disableFileAccess: true,
           disableUrlAccess: true,
         });

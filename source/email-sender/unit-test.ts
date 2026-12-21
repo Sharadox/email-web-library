@@ -82,6 +82,19 @@ describe("createEmailSender", () => {
     expect(data).toContain(Buffer.from(png).toString("base64"));
   });
 
+  it("sends attachments as downloadable parts of the message", async () => {
+    const pdf = new TextEncoder().encode("%PDF-1.7");
+    await sender().send({
+      ...message,
+      attachments: [{ filename: "quotation.pdf", contentType: "application/pdf", content: pdf }],
+    });
+    const data = received.at(-1)!.data;
+    expect(data).toMatch(/^Content-Type: multipart\/mixed/m);
+    expect(data).toMatch(/^Content-Type: application\/pdf; name=quotation\.pdf$/m);
+    expect(data).toMatch(/^Content-Disposition: attachment; filename=quotation\.pdf$/m);
+    expect(data).toContain(Buffer.from(pdf).toString("base64"));
+  });
+
   it("verifies the login without sending", async () => {
     const before = received.length;
     await expect(sender().verify()).resolves.toBeUndefined();

@@ -83,6 +83,18 @@ await sender.send({
 });
 ```
 
+Files to download or open (a quotation's PDF, a visit's calendar event) go in `attachments`. Each needs a type from `ATTACHMENT_CONTENT_TYPES` (`application/pdf`, `text/calendar`, `text/csv`, `text/plain`, `image/png`, `image/jpeg`, `image/webp`, `image/gif`; parameters such as `; method=PUBLISH` may follow) and a plain file name, at most `ATTACHMENT_NAME_LIMIT` (150) characters, ending in one of that type's extensions (`.pdf`, `.ics`…); programs and archives are refused, as mail servers block them. A message carries at most `ATTACHMENT_LIMIT` (10) attachments and `ATTACHMENT_SIZE_LIMIT` (10 MiB) of attachments and inline images together, which stays under Amazon SES's 40 MB once encoded. Anything else is refused with `invalid-message` before the server is reached. Names in any language are sent encoded (RFC 2231):
+
+```ts
+await sender.send({
+  ...message,
+  attachments: [
+    { filename: "Quotation 2026-0042.pdf", contentType: "application/pdf", content: pdf },
+    { filename: "visit.ics", contentType: "text/calendar; method=PUBLISH", content: event },
+  ],
+});
+```
+
 Extra headers go in `headers`, for example RFC 8058's one-click unsubscribe on automated notices. Names are letters, digits and hyphens, values one line; the headers the library writes itself (From, To, Cc, Bcc, Reply-To, Subject, Sender, Date, Message-ID and the MIME ones, `RESERVED_HEADERS`) are refused with `invalid-message`:
 
 ```ts

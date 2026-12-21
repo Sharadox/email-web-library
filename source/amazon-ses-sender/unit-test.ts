@@ -108,3 +108,35 @@ test("verifies by getting the credentials, without sending anything", async () =
     message: "getting Amazon SES (eu-west-1) credentials failed: could not assume the role",
   });
 });
+
+test("attaches files (a PDF, a calendar event) to the raw message, beside the inline logo", async () => {
+  const pdf = new TextEncoder().encode("%PDF-1.7 quotation");
+  const event = new TextEncoder().encode("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n");
+  const logo = { id: "logo", filename: "logo.png", contentType: "image/png", content: new Uint8Array([137, 80]) };
+  await sender().send({
+    ...message,
+    html: '<img src="cid:logo">',
+    inlineImages: [logo],
+    attachments: [
+      { filename: "Orçamento 2026-0042.pdf", contentType: "application/pdf", content: pdf },
+      { filename: "visit.ics", contentType: "text/calendar; method=PUBLISH", content: event },
+    ],
+  });
+  const raw = Buffer.from(sent[0]!.input.Content.Raw.Data).toString();
+  expect(raw).toMatch(/^Content-Type: multipart\/mixed/m);
+  expect(raw).toMatch(/^Content-Type: multipart\/related/m);
+  expect(raw).toContain('Content-Type: application/pdf;\r\n name="=?UTF-8?Q?Or=C3=A7amento_2026-0042=2Epdf?="');
+  expect(raw).toContain("Content-Disposition: attachment;\r\n filename*0*=utf-8''Or%C3%A7amento%202026-0042.pdf");
+  expect(raw).toContain(Buffer.from(pdf).toString("base64"));
+  expect(raw).toMatch(/^Content-Type: text\/calendar; method=PUBLISH; name=visit\.ics$/m);
+  expect(raw).toMatch(/^Content-Disposition: attachment; filename=visit\.ics$/m);
+  expect(raw).toContain("Content-ID: <logo>");
+});
+
+test("refuses an attachment over the size limit before reaching Amazon SES", async () => {
+  const content = new Uint8Array(10 * 1024 * 1024 + 1);
+  await expect(
+    sender().send({ ...message, attachments: [{ filename: "big.pdf", contentType: "application/pdf", content }] }),
+  ).rejects.toMatchObject({ code: "invalid-message" });
+  expect(sent).toHaveLength(0);
+});
