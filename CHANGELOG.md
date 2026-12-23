@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/email-web-library`, newest first.
 
+## 0.10.1
+
+Uses web-library 0.12.1-development.75, so the Luis Pires Decor sites install one copy of it.
+
 ## 0.10.0
 
 Attachments on a message (attachments: PDFs, calendar events, pictures), checked for type, file name, count and size (ATTACHMENT_CONTENT_TYPES, ATTACHMENT_LIMIT, ATTACHMENT_NAME_LIMIT, ATTACHMENT_SIZE_LIMIT, 10 MiB with the inline images), sent by both senders.
