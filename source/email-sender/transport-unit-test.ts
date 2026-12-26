@@ -32,6 +32,14 @@ describe("createEmailSender, with the transport replaced", () => {
     });
   });
 
+  test("passes extra headers to the transport", async () => {
+    const sender = createEmailSender({ host: "smtp.example.com", port: 587, username: "u", password: "p" });
+    sendMail.mockResolvedValueOnce({ messageId: "3", accepted: ["inbox@example.com"], rejected: [] });
+    const headers = { "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" };
+    await sender.send({ ...message, headers });
+    expect(sendMail.mock.calls[0]![0]).toMatchObject({ headers });
+  });
+
   test("describes failures without their details, even when nothing explains them", async () => {
     const sender = createEmailSender({ host: "smtp.example.com", port: 587, username: "u", password: "p" });
     sendMail.mockRejectedValueOnce(undefined);

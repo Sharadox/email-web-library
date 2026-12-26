@@ -83,6 +83,30 @@ await sender.send({
 });
 ```
 
+Files to download or open (a quotation's PDF, a visit's calendar event) go in `attachments`. Each needs a type from `ATTACHMENT_CONTENT_TYPES` (`application/pdf`, `text/calendar`, `text/csv`, `text/plain`, `image/png`, `image/jpeg`, `image/webp`, `image/gif`; parameters such as `; method=PUBLISH` may follow) and a plain file name, at most `ATTACHMENT_NAME_LIMIT` (150) characters, ending in one of that type's extensions (`.pdf`, `.ics`…); programs and archives are refused, as mail servers block them. A message carries at most `ATTACHMENT_LIMIT` (10) attachments and `ATTACHMENT_SIZE_LIMIT` (10 MiB) of attachments and inline images together, which stays under Amazon SES's 40 MB once encoded. Anything else is refused with `invalid-message` before the server is reached. Names in any language are sent encoded (RFC 2231):
+
+```ts
+await sender.send({
+  ...message,
+  attachments: [
+    { filename: "Quotation 2026-0042.pdf", contentType: "application/pdf", content: pdf },
+    { filename: "visit.ics", contentType: "text/calendar; method=PUBLISH", content: event },
+  ],
+});
+```
+
+Extra headers go in `headers`, for example RFC 8058's one-click unsubscribe on automated notices. Names are letters, digits and hyphens, values one line; the headers the library writes itself (From, To, Cc, Bcc, Reply-To, Subject, Sender, Date, Message-ID and the MIME ones, `RESERVED_HEADERS`) are refused with `invalid-message`:
+
+```ts
+await sender.send({
+  ...message,
+  headers: {
+    "List-Unsubscribe": "<https://example.com/communication-disabling?ticket=…>",
+    "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+  },
+});
+```
+
 ### In the company's layout
 
 `emailLayout(content, design, logos)` writes the html of an email that looks the same in every mail app: a centered column 600 pixels wide with 16 pixels around it, and no background (the mail app's own shows). The logo, the heading, the values, the company's name and its site are black (`#000000`), the labels and the rest gray (`#5E5E5E`); in a dark theme, where the mail app honors it (Apple Mail, Outlook on phones and Macs, Outlook.com and others), they turn white (`#FFFFFF`) and light gray (`#A1A1A1`) and the white logo shows instead. Mail apps that ignore it darken the email their own way. Spaces are 4, 8, 16 or 32 pixels. The font is Geist where the reader has it, the device's own sans otherwise (no web fonts, which would tell a font service the email was opened). Everything given is escaped.
@@ -105,6 +129,7 @@ const html = emailLayout(
     eyebrow: "Contact",
     heading: "Thank you, Ana.",
     paragraphs: ["Your message has reached us…"],
+    code: { label: "Code", value: "123456" }, // a one-time code: one box per character, outlined in the line color
     rows: [
       { label: "Email", value: "ana@example.com", href: "mailto:ana@example.com" },
       { label: "Needs", value: ["Website", "Hosting"] }, // a list: one item per line after a dot
@@ -135,4 +160,4 @@ Branches: `index` is released, `development` gathers finished work, and each cha
 
 ## License
 
-Licença Sharadox de Código Aberto, versão 0.1.0 ([português](LICENCA.md), the binding text · [English translation](LICENSE.md)). Versions up to 0.1.0 were published under the MIT license.
+Licença de Código Aberto Sharadox (Sharadox Open Source License), versão 0.3.0. See [LICENSE.md](LICENSE.md): the [Portuguese text](source/license/portuguese.md) is the binding one, the [English translation](source/license/english.md) is for convenience. Versions up to 0.1.0 were published under the MIT license.

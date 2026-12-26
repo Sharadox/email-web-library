@@ -14,8 +14,17 @@ export { checkEmailAddress } from "@sharadox/email-web-library/email-address";
 export type { EmailAddress } from "@sharadox/email-web-library/email-address/type";
 export { EmailError } from "@sharadox/email-web-library/email-error";
 export type { EmailErrorCode } from "@sharadox/email-web-library/email-error/type";
-export { checkEmailMessage, RECIPIENT_LIMIT, SUBJECT_LIMIT } from "@sharadox/email-web-library/email-message";
-export type { EmailMessage, InlineImage } from "@sharadox/email-web-library/email-message/type";
+export {
+  ATTACHMENT_CONTENT_TYPES,
+  ATTACHMENT_LIMIT,
+  ATTACHMENT_NAME_LIMIT,
+  ATTACHMENT_SIZE_LIMIT,
+  checkEmailMessage,
+  RECIPIENT_LIMIT,
+  RESERVED_HEADERS,
+  SUBJECT_LIMIT,
+} from "@sharadox/email-web-library/email-message";
+export type { EmailAttachment, EmailMessage, InlineImage } from "@sharadox/email-web-library/email-message/type";
 export { createAmazonSesSender } from "@sharadox/email-web-library/amazon-ses-sender";
 export type { AmazonCredentials, AmazonSesConfiguration } from "@sharadox/email-web-library/amazon-ses-sender/type";
 export { createEmailSender } from "@sharadox/email-web-library/email-sender";

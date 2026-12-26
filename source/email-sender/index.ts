@@ -2,6 +2,7 @@ import { createTransport } from "nodemailer";
 import { createAmazonSesSender } from "@sharadox/email-web-library/amazon-ses-sender";
 import { EmailError } from "@sharadox/email-web-library/email-error";
 import { checkEmailMessage } from "@sharadox/email-web-library/email-message";
+import { transportAttachments } from "@sharadox/email-web-library/transport-attachment";
 import type {
   EmailServerConfiguration,
   SmtpServerConfiguration,
@@ -16,7 +17,7 @@ const addressText = (entry: string | { address: string }) => (typeof entry === "
  *
  * @example
  * const sender = createEmailSender(readEmailServerConfiguration());
- * await sender.send({ from: { name: "Example", address: "contact@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
+ * await sender.send({ from: { name: "Example", address: "communications@web.example.com" }, to: "contact@example.com", subject: "Hi", text: "Hello" });
  */
 export function createEmailSender(configuration: EmailServerConfiguration): EmailSender {
   return "kind" in configuration ? createAmazonSesSender(configuration) : createSmtpSender(configuration);
@@ -55,13 +56,8 @@ function createSmtpSender(configuration: SmtpServerConfiguration): EmailSender {
           subject: message.subject,
           text: message.text,
           html: message.html,
-          attachments: message.inlineImages?.map((image) => ({
-            cid: image.id,
-            filename: image.filename,
-            contentType: image.contentType,
-            content: Buffer.from(image.content),
-            contentDisposition: "inline" as const,
-          })),
+          headers: message.headers,
+          attachments: transportAttachments(message),
           disableFileAccess: true,
           disableUrlAccess: true,
         });
